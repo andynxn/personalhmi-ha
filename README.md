@@ -1,3 +1,5 @@
+<img src="custom_components/personalhmi/brand/icon.png" alt="" width="96" align="right">
+
 # Personal HMI for Home Assistant
 
 Show your Home Assistant sensors in the **Personal HMI** Android app, and let the app switch
