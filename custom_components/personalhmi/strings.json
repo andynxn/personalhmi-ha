@@ -1,0 +1,49 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Personal HMI",
+        "description": "Pick what the Personal HMI app can see and control. Values are sent over MQTT straight away and on every change. In the app, use Browse topics to find them.",
+        "data": {
+          "publish": "Show in the app (sensors and anything else to display)",
+          "control": "The app may control (switches, lights, thermostats, numbers…)",
+          "base_topic": "MQTT topic prefix"
+        },
+        "data_description": {
+          "publish": "Each one is sent to personalhmi/<domain>/<name>/state.",
+          "control": "Only these accept commands from the app, on personalhmi/<domain>/<name>/set. They are shown in the app too.",
+          "base_topic": "Leave as personalhmi unless you need something else."
+        }
+      }
+    },
+    "error": {
+      "nothing_selected": "Pick at least one entity."
+    },
+    "abort": {
+      "already_configured": "Personal HMI is already set up. Use Configure on it to change the entities.",
+      "mqtt_required": "Set up the MQTT integration first (Settings → Devices & services → Add integration → MQTT).",
+      "single_instance_allowed": "Personal HMI is already set up. Use Configure on it to change the entities."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Personal HMI",
+        "description": "Change what the Personal HMI app can see and control.",
+        "data": {
+          "publish": "Show in the app (sensors and anything else to display)",
+          "control": "The app may control (switches, lights, thermostats, numbers…)",
+          "base_topic": "MQTT topic prefix"
+        },
+        "data_description": {
+          "publish": "Each one is sent to personalhmi/<domain>/<name>/state.",
+          "control": "Only these accept commands from the app, on personalhmi/<domain>/<name>/set. They are shown in the app too.",
+          "base_topic": "Leave as personalhmi unless you need something else."
+        }
+      }
+    },
+    "error": {
+      "nothing_selected": "Pick at least one entity."
+    }
+  }
+}
