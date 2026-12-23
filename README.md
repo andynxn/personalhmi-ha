@@ -11,7 +11,7 @@ In the app, **Browse topics** lists them by name, so you just tap the one you wa
 ## What you need
 
 - Home Assistant 2024.11 or newer, with the **MQTT** integration set up (for example with the
-  Mosquitto broker add-on).
+  Mosquitto broker app, called an add-on in older versions).
 - The Personal HMI app with an MQTT connection to the same broker.
 
 ## Install
