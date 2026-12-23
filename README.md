@@ -101,3 +101,7 @@ topics.
 Anyone who can publish to your MQTT broker can send these commands, so keep the broker
 password-protected and don't open port 1883 to the internet. For access away from home, use a
 VPN or a broker with TLS.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
