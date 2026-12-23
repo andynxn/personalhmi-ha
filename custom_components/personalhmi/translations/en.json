@@ -10,8 +10,8 @@
           "base_topic": "MQTT topic prefix"
         },
         "data_description": {
-          "publish": "Each one is sent to personalhmi/<domain>/<name>/state.",
-          "control": "Only these accept commands from the app, on personalhmi/<domain>/<name>/set. They are shown in the app too.",
+          "publish": "Each one is sent to its own topic, e.g. personalhmi/sensor/outside_temperature/state.",
+          "control": "Only these accept commands from the app, e.g. on personalhmi/light/kitchen/set. They are shown in the app too.",
           "base_topic": "Leave as personalhmi unless you need something else."
         }
       }
@@ -36,8 +36,8 @@
           "base_topic": "MQTT topic prefix"
         },
         "data_description": {
-          "publish": "Each one is sent to personalhmi/<domain>/<name>/state.",
-          "control": "Only these accept commands from the app, on personalhmi/<domain>/<name>/set. They are shown in the app too.",
+          "publish": "Each one is sent to its own topic, e.g. personalhmi/sensor/outside_temperature/state.",
+          "control": "Only these accept commands from the app, e.g. on personalhmi/light/kitchen/set. They are shown in the app too.",
           "base_topic": "Leave as personalhmi unless you need something else."
         }
       }

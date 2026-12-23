@@ -16,7 +16,13 @@ In the app, **Browse topics** lists them by name, so you just tap the one you wa
 
 ## Install
 
-### With HACS
+### From the Marketplace (newer Home Assistant)
+
+1. In Home Assistant's **Marketplace**, choose **Add from a GitHub link**.
+2. Paste `https://github.com/andynxn/personalhmi-ha` and press **Add**.
+3. Restart Home Assistant if asked.
+
+### With HACS (older Home Assistant)
 
 1. HACS → ⋮ → **Custom repositories**, add this repository's URL, type **Integration**.
 2. Find **Personal HMI** in HACS and download it.
@@ -57,7 +63,9 @@ folder (create `custom_components` if it isn't there), then restart Home Assista
 | Bridge status | `personalhmi/status` | `online` / `offline` |
 | Catalogue | `personalhmi/catalog` | JSON: every topic above with its name, unit, range and command topic |
 
-States and attributes are retained, so the app shows them as soon as it connects.
+States and attributes are retained, so the app shows them as soon as it connects. When you
+take an entity off the list, its topics are cleared from the broker, so it disappears from the
+app's Browse topics.
 
 Attributes sent: thermostats (`temperature`, `current_temperature`, `target_temp_low`,
 `target_temp_high`, `current_humidity`), lights (`brightness` in %), covers

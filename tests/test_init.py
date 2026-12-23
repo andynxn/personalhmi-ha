@@ -1,15 +1,18 @@
 """Runs the integration inside Home Assistant's test harness with a mocked MQTT broker."""
 
 import json
+from datetime import timedelta
 
 from unittest.mock import call
 
 from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_fire_mqtt_message,
+    async_fire_time_changed,
     async_mock_service,
 )
 
@@ -150,6 +153,26 @@ async def test_setup_screens(hass: HomeAssistant, mqtt_mock) -> None:
     assert opt["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert _published(mqtt_mock)["personalhmi/sensor/solarinv_load_power/state"] == "0.47"
+
+
+async def test_clears_topics_of_removed_entities(hass: HomeAssistant, mqtt_mock) -> None:
+    hass.states.async_set("sensor.solarinv_battery_soc", "62")
+    await _setup(hass, {"publish": ["sensor.solarinv_battery_soc"], "control": [], "base_topic": "personalhmi"})
+    # What the broker still holds from before: one removed sensor, one kept, a retained command.
+    async_fire_mqtt_message(hass, "personalhmi/sensor/old_sensor/state", "5", retain=True)
+    async_fire_mqtt_message(hass, "personalhmi/climate/old/temperature", "21", retain=True)
+    async_fire_mqtt_message(hass, "personalhmi/sensor/solarinv_battery_soc/state", "62", retain=True)
+    async_fire_mqtt_message(hass, "personalhmi/light/kitchen/set", "1", retain=True)
+    async_fire_mqtt_message(hass, "personalhmi/sensor/live_only/state", "1", retain=False)
+    await hass.async_block_till_done()
+    mqtt_mock.async_publish.reset_mock()
+
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(seconds=5))
+    await hass.async_block_till_done()
+    assert _published(mqtt_mock) == {
+        "personalhmi/sensor/old_sensor/state": "",
+        "personalhmi/climate/old/temperature": "",
+    }
 
 
 async def test_needs_mqtt(hass: HomeAssistant) -> None:

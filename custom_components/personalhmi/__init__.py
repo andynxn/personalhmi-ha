@@ -11,14 +11,17 @@ import logging
 
 from homeassistant.components import mqtt
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.exceptions import ConfigEntryNotReady, HomeAssistantError
-from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event
 
 from . import logic
 from .const import CONF_BASE_TOPIC, CONF_CONTROL, CONF_PUBLISH, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
+
+# How long to collect the broker's retained messages before clearing old ones.
+STALE_LISTEN_SECONDS = 3
 
 
 def _settings(entry: ConfigEntry) -> tuple[str, list[str], set[str]]:
@@ -70,6 +73,32 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     if publish:
         entry.async_on_unload(async_track_state_change_event(hass, publish, on_change))
+
+    # Entities taken off the list leave retained messages on the broker, which would still show
+    # in the app. Collect what the broker holds under our prefix and clear those.
+    published = set(publish)
+    stale: set[str] = set()
+
+    @callback
+    def on_retained(msg: mqtt.ReceiveMessage) -> None:
+        if msg.retain and msg.payload and logic.is_stale(base, msg.topic, published):
+            stale.add(msg.topic)
+
+    unsubscribe = [await mqtt.async_subscribe(hass, f"{base}/+/+/+", on_retained)]
+
+    def stop_listening() -> None:
+        if unsubscribe:
+            unsubscribe.pop()()
+
+    async def clear_stale(_now) -> None:
+        stop_listening()
+        for topic in sorted(stale):
+            await mqtt.async_publish(hass, topic, "", qos=0, retain=True)
+        if stale:
+            _LOGGER.info("Cleared %d old topic(s) of entities no longer shared", len(stale))
+
+    entry.async_on_unload(async_call_later(hass, STALE_LISTEN_SECONDS, clear_stale))
+    entry.async_on_unload(stop_listening)
 
     async def on_command(msg: mqtt.ReceiveMessage) -> None:
         parsed = logic.parse_topic(base, msg.topic)

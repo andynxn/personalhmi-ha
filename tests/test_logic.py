@@ -124,3 +124,14 @@ def test_catalog_json_is_stable():
     b = list(reversed(a))
     assert logic.catalog_json(a) == logic.catalog_json(b)
     assert logic.catalog_json(a).startswith('{"entities":[{"entity_id":"sensor.a"')
+
+
+def test_is_stale():
+    pub = {"sensor.solarinv_ambtemp"}
+    assert logic.is_stale("personalhmi", "personalhmi/sensor/solarinv_battery_soc/state", pub)
+    assert logic.is_stale("personalhmi", "personalhmi/climate/old/temperature", pub)
+    assert not logic.is_stale("personalhmi", "personalhmi/sensor/solarinv_ambtemp/state", pub)
+    assert not logic.is_stale("personalhmi", "personalhmi/light/kitchen/set", pub)
+    assert not logic.is_stale("personalhmi", "personalhmi/catalog", pub)
+    assert not logic.is_stale("personalhmi", "personalhmi/light/kitchen/brightness/set", pub)
+    assert not logic.is_stale("personalhmi", "other/sensor/x/state", pub)

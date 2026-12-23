@@ -71,6 +71,18 @@ def status_topic(base: str) -> str:
     return f"{base}/status"
 
 
+def is_stale(base: str, topic: str, published: set[str]) -> bool:
+    """A retained state or attribute topic of ours whose entity is no longer published
+    (taken off the list), so it should be cleared. Commands (…/set) are left alone."""
+    prefix = base + "/"
+    if not topic.startswith(prefix):
+        return False
+    parts = topic[len(prefix):].split("/")
+    if len(parts) != 3 or parts[2] == "set" or not parts[0] or not parts[1]:
+        return False
+    return f"{parts[0]}.{parts[1]}" not in published
+
+
 def catalog_topic(base: str) -> str:
     return f"{base}/catalog"
 
