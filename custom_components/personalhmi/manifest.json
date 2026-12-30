@@ -1,6 +1,9 @@
 {
   "domain": "personalhmi",
   "name": "Personal HMI",
+  "categories": [
+    "diy_makers"
+  ],
   "codeowners": [
     "@andynxn"
   ],
@@ -14,5 +17,5 @@
   "issue_tracker": "https://github.com/andynxn/personalhmi-ha/issues",
   "requirements": [],
   "single_config_entry": true,
-  "version": "0.1.2"
+  "version": "0.1.3"
 }
